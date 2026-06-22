@@ -135,6 +135,10 @@ sub start_server {
         } else {
             croak "invalid ``port'' value:$hostport\n"
         }
+        if ($ENV{LISTEN_FDS} && 1 == $ENV{LISTEN_FDS}) {
+            push @sockenv, "$hostport=3";
+            next;
+        }
         socket my $sock, $domain, $socktype, 0
             or die "failed to create socket:$!";
         setsockopt $sock, Socket::SOL_SOCKET, Socket::SO_REUSEADDR(), pack("l", 1);
@@ -588,6 +592,13 @@ By using L<Server::Starter> it is much easier to write a hot-deployable server. 
 =back
 
 A Net::Server personality that can be run under L<Server::Starter> exists under the name L<Net::Server::SS::PreFork>.
+
+=head2 systemd socket activation
+
+(since version 0.36)
+
+If the superdaemon detects being spawned from systemd, it will not bind to the requested host:port
+itself because systemd already did. Instead a file descriptor is passed to the server.
 
 =head1 METHODS
 
